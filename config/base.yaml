@@ -1,0 +1,111 @@
+agents:
+  planner:
+    role : "Research planner"
+    description : "Decomposes the query in 1 to 3 sub query"
+    temperature : 0
+    max_output_token : 500
+    
+  researcher:
+    role : "Research Specialist"
+    description : "Search the web for relevant sources using multiple tools"
+    temperature : 0
+    max_output_token : 1500
+
+  quality_gate:
+    role : "Quality Assessor"
+    description : "Scores source qulity(pure python no llm calls)"
+
+  analyst:
+    role : "Research Analyst"
+    description : "Extract structured claims from sources with evidance linking"
+    temperature : 0
+    max_output_token : 1500
+
+  synthesizer:
+    role: "Research Synthesizer"
+    description: "Cross-references sources, detects conflicts, ranks reliability"
+    temperature: 0
+    max_output_tokens: 1000
+
+  writer:
+    role: "Technical Writer"
+    description: "Writes structured reports using only provided claims and sources"
+    temperature: 0
+    max_output_tokens: 2000
+
+  reviewer:
+    role: "Report Reviewer"
+    description: "Scores report quality 1-10, flags issues, suggests improvements"
+    temperature: 0
+    max_output_tokens: 1000
+
+pipline:
+  max_sub_topics : 3       # planner generates atmost this many substopics
+  max_revisions : 2        # writer can revise atmost this many times
+  quality_threshold : 0.25  # Quality gate : sources may scores above this to proceed
+  review_pass_score : 7    # reviewer : the score >= then no need of revisions
+
+# model configuration
+model:
+  name : "command-r"
+  provider : "cohere"
+  fallback : "command-r"
+
+# token budget
+budget:
+  token_budget : 50000
+  warn_at_percent : 80
+  gracefully_degradtion : true # produce best avaliable output when budget is hit
+
+# search parameters 
+search:
+  provider : 'tavily'
+  max_results : 5         # Max results for each query
+  snippet_max_char : 500  # truncate each source snippet to this length
+  timeout_seconds : 10    # time for each query 
+
+# guardrails
+gaurdrails:
+  pii_detction :
+    enabled : true
+    patterns :
+      - "emails"
+      - "phone"
+    action : "redact"      # options : redact , warn , block
+
+  url_validation:
+    enabled : true
+    timeout_seconds : 5
+    allowed_domains : 
+      - "wikipedia.org"  # leave empty to allow all domains
+      - "arxiv.org"
+      - "github.com"
+      - "tavily.com"
+
+  prompt_injections:
+    enabled : true
+    action : "block"    # options : block , warn
+
+  content_filtering:
+    max_report_chars : 10000  # truncate the final report if it exceeded the limit
+
+# evaluation
+evaluation : 
+  judge_model : "gemini-2.5-flash"
+  test_set_size : 10               # number of question in the test set
+  default_run_size : 5             # running the default number of set questions
+  scoring_dimensions:
+    - "Accuracy"
+    - "completness"
+    - "citations"
+  scale : "0-3"                     # 0 = missing , 1 = poor , 2 = adequate , 3 = excellent  
+
+# logging 
+logging:
+  level : "INFO"
+  format: "%(asctime)s [%(name)s] %(levelname)s: %(message)s" 
+
+
+     
+
+
