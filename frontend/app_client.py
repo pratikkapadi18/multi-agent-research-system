@@ -15,7 +15,7 @@ import time
 from typing import Dict, Any, List
 
 # === Configuration ===
-BACKEND_URL = "http://127.0.0.1:8000"
+BACKEND_URL = "https://multi-agent-research-system-7lxz.onrender.com"
 TOKEN_BUDGET = 50000  # Match with backend
 
 # === Page Config ===

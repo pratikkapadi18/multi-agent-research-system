@@ -15,6 +15,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
 class ResearchRequest(BaseModel):
     query:str
 
