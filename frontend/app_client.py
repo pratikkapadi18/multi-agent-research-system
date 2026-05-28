@@ -167,6 +167,20 @@ def run_evaluation_api(num_questions: int):
 #         }
 # ----------------------------------------------------------------------
 
+# pop up
+@st.dialog("⚠️ Backend Starting")
+def backend_popup():
+    st.warning(
+        "Backend server is currently waking up.\n\n"
+        "⏳ Please wait 40–60 seconds and reload the page.\n\n"
+        "This happens because Render free tier sleeps after inactivity."
+    )
+
+    if st.button("🔄 Reload Status"):
+        st.session_state.backend_health = check_backend_health()
+        st.rerun()
+
+
 # === Sidebar ===
 def render_sidebar():
     with st.sidebar:
@@ -181,7 +195,7 @@ def render_sidebar():
             st.caption(f"{model_info.get('name', 'N/A')} Model")
         else:
             st.error("❌ Backend Offline")
-            st.caption("Run: uvicorn backend:app --reload --port 8000")
+            st.caption("⏳ Render free backend may take 40–60 sec to wake up")
         
         if st.button("🔄 Refresh Status"):
             st.session_state.backend_health = check_backend_health()
@@ -524,8 +538,16 @@ def main():
     )
     
     # Check backend on load
+    # if st.session_state.backend_health is None:
+    #     st.session_state.backend_health = check_backend_health()
+    
+    # Check backend on load
     if st.session_state.backend_health is None:
         st.session_state.backend_health = check_backend_health()
+
+    # Popup warning when backend is offline
+    if not st.session_state.backend_health:
+       backend_popup()
     
     render_sidebar()
     
