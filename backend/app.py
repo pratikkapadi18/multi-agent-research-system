@@ -25,8 +25,8 @@ class ResearchResponse(BaseModel):
     error:Optional[str] = None
     trace:Optional[List] = None
 
-
 @app.get("/", tags=["Root"])
+@app.head("/", tags=["Root"])
 async def root():
     """Root endpoint"""
     return {
